@@ -147,7 +147,7 @@ DeliveryJobsOngoingDeliveryFallback                    switch  覆盖 DeliveryJo
 - **区域名恒等**：`delivery_destinations.json` 的 `destinations[].area` 必须与所属仓储节点 `depots[].names` 在五种语言下逐字一致（`assertDepotAreaNames()`）。Go 侧 `DeliveryJobsResolveOngoingDepotAction` 用区域 ID 直接拼出分派节点名，这条恒等关系是跨语言免映射表的前提。
 - **MaaEnd 标识可生成**：`Id` 由英文名移除非字母数字字符得到，必须匹配 `^[A-Za-z][A-Za-z0-9]*$`；地区 ID、仓储节点 ID，以及两者的合集都不得重复。
 - **归属一致**：仓储节点的 `region_id` 必须等于它被挂到的地区；地区至少要有一个仓储节点。
-- **可装箱物品**：取该地区各仓储节点 `fillable_items` 的**交集**，再过滤 `recognition_items.json` 未收录的物品（跳过时告警），最后排序。每个地区都必须能装箱默认物品 `item_plant_moss_powder_3`（砂叶粉末），否则报错。
+- **可装箱物品**：取该地区各仓储节点 `fillable_items` 的**交集**，再过滤 `recognition_items.json` 未收录的物品（跳过时告警）以及 `categoryType` 不是 `Product` 的物品（货箱只接受精密制品），最后排序。每个地区都必须能装箱默认物品 `item_plant_moss_powder_3`（砂叶粉末），否则报错。
 
 ## 新增地区或仓储节点
 
@@ -160,7 +160,7 @@ DeliveryJobsOngoingDeliveryFallback                    switch  覆盖 DeliveryJo
    `global.region.*` 与 `iconRecognition.name.*` 缺失翻译由 `sync-locales.mjs` 根据数据源自动补齐。
 3. 装箱物品选项无需手工登记：精简数据依据 `FactoryItemTable.deliverItemTypeList` 与
    `transferDomainIds` 判断物品可运入的地区，生成器再取地区各仓储节点 `fillable_items` 的交集，过滤出
-   `assets/data/IconRecognition/recognition_items.json` 已收录的物品，由 IconRecognition（`grid_type=shipment`）识别；
+   `assets/data/IconRecognition/recognition_items.json` 已收录且 `categoryType` 为 `Product` 的物品，由 IconRecognition（`grid_type=shipment`）识别；
    物品显示名称复用 `iconRecognition.name.*` 多语言 key，配置值使用稳定 item ID；每个优先级槽位使用同一份地区物品列表。
 4. 运行 `pnpm generate:DeliveryJobs`，并检查 `git diff` 只包含预期的生成产物；`pnpm check` / `pnpm test`
    按需执行，改动未包含 `tests/**` 时交给 PR 的 CI 校验即可。
